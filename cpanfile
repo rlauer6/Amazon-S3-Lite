@@ -1,9 +1,9 @@
-requires "Amazon::Signature4::Lite", "1.0.0";
-requires "Carp::Always", "0.16";
+requires "Amazon::Signature4::Lite", "1.0.4";
 requires "HTTP::Tiny", "0";
 requires "HTTP::Tiny", "0.088";
 requires "IO::Scalar", "0";
 requires "IO::Socket::SSL", "0";
+requires "JSON", "4.10";
 requires "JSON::PP", "4.16";
 requires "List::Util", "0";
 requires "Net::SSLeay", "0";

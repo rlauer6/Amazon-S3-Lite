@@ -5,3 +5,7 @@
     ./lib/Amazon/S3/Lite/Logger.pm \
     ./lib/Amazon/S3/Lite/Policies.pm
 
+# ./lib/Amazon/S3/Lock.pm.in
+./lib/Amazon/S3/Lock.pm: \
+    ./lib/Amazon/S3/Lite/Lock/Guard.pm
+
