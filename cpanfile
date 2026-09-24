@@ -1,4 +1,4 @@
-requires "Amazon::Signature4::Lite", "1.0.4";
+requires "Amazon::Signature4::Lite", "1.0.6";
 requires "HTTP::Tiny", "0";
 requires "HTTP::Tiny", "0.088";
 requires "IO::Scalar", "0";

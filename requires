@@ -1,7 +1,7 @@
 +IO::Socket::SSL 0
 +List::Util 0
 +Net::SSLeay 0
-Amazon::Signature4::Lite 1.0.4
+Amazon::Signature4::Lite 1.0.6
 HTTP::Tiny 0.088
 JSON 4.10
 JSON::PP 4.16
