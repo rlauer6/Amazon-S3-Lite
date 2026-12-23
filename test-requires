@@ -2,3 +2,4 @@ HTTP::Tiny 0
 IO::Scalar 0
 JSON 4.10
 JSON::PP 4.16
+XML::Twig 3.54
