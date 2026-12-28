@@ -22,6 +22,7 @@ use XML::Twig;
 use JSON::PP;
 
 use Role::Tiny::With;
+with 'Amazon::S3::Lite::Lifecycle';
 with 'Amazon::S3::Lite::Policies';
 
 our $VERSION = '@PACKAGE_VERSION@';
@@ -2546,6 +2547,68 @@ When true, return the policy as its raw JSON string rather than a
 decoded hashref.
 
 =back
+
+=head2 put_bucket_lifecycle_rule
+
+  # delete mail after 30 days
+  $s3->put_bucket_lifecycle_rule(
+    $bucket,
+    { ID         => 'expire-mail',
+      Status     => 'Enabled',
+      Filter     => { Prefix => 'incoming/' },
+      Expiration => { Days   => 30 },
+    }
+  );
+
+Adds a lifecycle rule to the bucket, or replaces the rule that has the
+same C<ID>. The bucket's other rules are kept. Returns a true value on
+success.
+
+A rule is the same data structure that AWS documents for
+C<aws s3api put-bucket-lifecycle-configuration>, so everything that AWS
+supports can be used: C<Expiration>, C<Transitions>,
+C<NoncurrentVersionExpiration>, C<NoncurrentVersionTransitions>,
+C<AbortIncompleteMultipartUpload>, and filters by prefix, tag or size.
+
+A rule must have a C<Filter>, so that you can't expire a whole bucket by
+leaving it out. To do that on purpose use C<< { Prefix => q{} } >>.
+
+I<AWS can only replace all of the rules at once, so this reads them and
+writes them back. Don't change a bucket's rules from two places at the
+same time.>
+
+=head2 delete_bucket_lifecycle_rule
+
+  $s3->delete_bucket_lifecycle_rule($bucket, $id);
+
+Deletes one rule and keeps the others. Returns false if the bucket has no
+such rule.
+
+=head2 get_bucket_lifecycle_configuration
+
+  my $configuration = $s3->get_bucket_lifecycle_configuration($bucket);
+
+  foreach my $rule ( @{ $configuration->{Rules} } ) {
+    print $rule->{ID};
+  }
+
+Returns the bucket's lifecycle configuration, or C<undef> if it has none.
+It has the same structure as the output of
+C<aws s3api get-bucket-lifecycle-configuration>.
+
+=head2 put_bucket_lifecycle_configuration
+
+  $s3->put_bucket_lifecycle_configuration($bucket, { Rules => \@rules });
+
+Replaces B<all> of the bucket's lifecycle rules. To change one rule use
+L</put_bucket_lifecycle_rule>. Returns a true value on success.
+
+=head2 delete_bucket_lifecycle_configuration
+
+  $s3->delete_bucket_lifecycle_configuration($bucket);
+
+Deletes all of the bucket's lifecycle rules. Returns a true value on
+success.
 
 =head2 put_bucket_notification_configuration
 

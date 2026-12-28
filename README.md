@@ -27,6 +27,11 @@
   * [delete\_bucket\_website](#delete_bucket_website)
   * [put\_bucket\_policy](#put_bucket_policy)
   * [get\_bucket\_policy](#get_bucket_policy)
+  * [put\_bucket\_lifecycle\_rule](#put_bucket_lifecycle_rule)
+  * [delete\_bucket\_lifecycle\_rule](#delete_bucket_lifecycle_rule)
+  * [get\_bucket\_lifecycle\_configuration](#get_bucket_lifecycle_configuration)
+  * [put\_bucket\_lifecycle\_configuration](#put_bucket_lifecycle_configuration)
+  * [delete\_bucket\_lifecycle\_configuration](#delete_bucket_lifecycle_configuration)
   * [put\_bucket\_notification\_configuration](#put_bucket_notification_configuration)
   * [get\_bucket\_notification\_configuration](#get_bucket_notification_configuration)
   * [remove\_bucket\_notification\_configuration](#remove_bucket_notification_configuration)
@@ -755,6 +760,68 @@ string instead.
 
     When true, return the policy as its raw JSON string rather than a
     decoded hashref.
+
+## put\_bucket\_lifecycle\_rule
+
+    # delete mail after 30 days
+    $s3->put_bucket_lifecycle_rule(
+      $bucket,
+      { ID         => 'expire-mail',
+        Status     => 'Enabled',
+        Filter     => { Prefix => 'incoming/' },
+        Expiration => { Days   => 30 },
+      }
+    );
+
+Adds a lifecycle rule to the bucket, or replaces the rule that has the
+same `ID`. The bucket's other rules are kept. Returns a true value on
+success.
+
+A rule is the same data structure that AWS documents for
+`aws s3api put-bucket-lifecycle-configuration`, so everything that AWS
+supports can be used: `Expiration`, `Transitions`,
+`NoncurrentVersionExpiration`, `NoncurrentVersionTransitions`,
+`AbortIncompleteMultipartUpload`, and filters by prefix, tag or size.
+
+A rule must have a `Filter`, so that you can't expire a whole bucket by
+leaving it out. To do that on purpose use `{ Prefix => q{} }`.
+
+_AWS can only replace all of the rules at once, so this reads them and
+writes them back. Don't change a bucket's rules from two places at the
+same time._
+
+## delete\_bucket\_lifecycle\_rule
+
+    $s3->delete_bucket_lifecycle_rule($bucket, $id);
+
+Deletes one rule and keeps the others. Returns false if the bucket has no
+such rule.
+
+## get\_bucket\_lifecycle\_configuration
+
+    my $configuration = $s3->get_bucket_lifecycle_configuration($bucket);
+
+    foreach my $rule ( @{ $configuration->{Rules} } ) {
+      print $rule->{ID};
+    }
+
+Returns the bucket's lifecycle configuration, or `undef` if it has none.
+It has the same structure as the output of
+`aws s3api get-bucket-lifecycle-configuration`.
+
+## put\_bucket\_lifecycle\_configuration
+
+    $s3->put_bucket_lifecycle_configuration($bucket, { Rules => \@rules });
+
+Replaces **all** of the bucket's lifecycle rules. To change one rule use
+["put\_bucket\_lifecycle\_rule"](#put_bucket_lifecycle_rule). Returns a true value on success.
+
+## delete\_bucket\_lifecycle\_configuration
+
+    $s3->delete_bucket_lifecycle_configuration($bucket);
+
+Deletes all of the bucket's lifecycle rules. Returns a true value on
+success.
 
 ## put\_bucket\_notification\_configuration
 
